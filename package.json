@@ -1,0 +1,6 @@
+{
+  "name": "obsidian-tab-rabbit",
+  "version": "0.1.0",
+  "description": "Obsidian plugin that focuses an already-open file tab instead of opening duplicates.",
+  "main": "main.js"
+}
