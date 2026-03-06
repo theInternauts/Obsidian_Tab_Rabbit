@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "minAppVersion": "1.5.0",
   "description": "Activates an existing tab when opening a file that's already open instead of creating duplicates.",
-  "author": "cricket",
+  "author": "@theInternauts",
   "authorUrl": "",
   "isDesktopOnly": false,
   "main": "main.js"
