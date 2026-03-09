@@ -4,15 +4,41 @@ module.exports = class TabRabbitPlugin extends Plugin {
   constructor() {
     super(...arguments);
     this.hookInstalled = false;
+    this.getLeafHookInstalled = false;
+    this.forceNewTabLeaves = new WeakSet();
   }
 
   async onload() {
+    this.installGetLeafHook();
     this.installOpenFileHook();
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", () => {
         this.installOpenFileHook();
       })
     );
+  }
+
+  installGetLeafHook() {
+    if (this.getLeafHookInstalled) {
+      return;
+    }
+
+    const workspace = this.app.workspace;
+    const originalGetLeaf = workspace.getLeaf.bind(workspace);
+
+    workspace.getLeaf = (...args) => {
+      const leaf = originalGetLeaf(...args);
+      if (args[0] === "tab" && leaf) {
+        this.forceNewTabLeaves.add(leaf);
+      }
+      return leaf;
+    };
+
+    this.register(() => {
+      workspace.getLeaf = originalGetLeaf;
+    });
+
+    this.getLeafHookInstalled = true;
   }
 
   installOpenFileHook() {
@@ -39,6 +65,10 @@ module.exports = class TabRabbitPlugin extends Plugin {
         return originalOpenFile.call(this, file, openState);
       }
 
+      if (plugin.consumeForceNewTabLeaf(this)) {
+        return originalOpenFile.call(this, existingFile, openState);
+      }
+
       const existingLeaf = plugin.findExistingLeafForFile(existingFile.path, this);
       if (existingLeaf) {
         plugin.app.workspace.setActiveLeaf(existingLeaf);
@@ -53,6 +83,15 @@ module.exports = class TabRabbitPlugin extends Plugin {
     });
 
     this.hookInstalled = true;
+  }
+
+  consumeForceNewTabLeaf(leaf) {
+    if (this.forceNewTabLeaves.has(leaf)) {
+      this.forceNewTabLeaves.delete(leaf);
+      return true;
+    }
+
+    return false;
   }
 
   findExistingLeafForFile(path, leafToIgnore) {
