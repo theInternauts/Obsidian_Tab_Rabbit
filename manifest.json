@@ -1,7 +1,7 @@
 {
   "id": "obsidian-tab-rabbit",
   "name": "Tab Rabbit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.5.0",
   "description": "Activates an existing tab when opening a file that's already open instead of creating duplicates.",
   "author": "@theInternauts",
